@@ -1,0 +1,26 @@
+apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: prometheus-k6-test
+spec:
+  parallelism: 10
+  script:
+    configMap:
+      name: my-k6-script
+      file: k6-test-script.js
+  runner:
+    env:
+      - name: K6_OUT
+        value: "experimental-prometheus-rw"
+      - name: K6_PROMETHEUS_RW_SERVER_URL
+        value: "http://prometheus-server.default.svc.cluster.local:80/api/v1/write"
+      - name: K6_PROMETHEUS_RW_TREND_STATS
+        value: "p(95),p(99),min,max,avg"
+    image: grafana/k6:latest
+    resources:
+      limits:
+        cpu: 200m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 256Mi
